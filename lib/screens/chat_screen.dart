@@ -17,6 +17,7 @@ class _ChatScreenState extends State<ChatScreen> {
   final _controller = TextEditingController();
   final _scrollController = ScrollController();
   bool _showTyping = false;
+  int _lastMessageCount = 0;
 
   @override
   void initState() {
@@ -76,7 +77,11 @@ class _ChatScreenState extends State<ChatScreen> {
       });
     }
 
-    _scrollToBottom();
+    // Only auto-scroll when new messages arrive
+    if (messages.length != _lastMessageCount) {
+      _lastMessageCount = messages.length;
+      _scrollToBottom();
+    }
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -228,10 +233,10 @@ class _ChatScreenState extends State<ChatScreen> {
                       ...messages.map((m) => MessageBubble(message: m)),
                       // Typing indicator
                       if (_showTyping)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 16, top: 8),
+                        const Padding(
+                          padding: EdgeInsets.only(left: 16, top: 8),
                           child: Row(
-                            children: const [TypingIndicator()],
+                            children: [TypingIndicator()],
                           ),
                         ),
                     ],

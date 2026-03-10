@@ -17,6 +17,7 @@ class _RadarScreenState extends State<RadarScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _dotController;
   late Animation<double> _dotAnim;
+  AppProvider? _provider; // keep ref so we can always removeListener
 
   @override
   void initState() {
@@ -27,20 +28,17 @@ class _RadarScreenState extends State<RadarScreen>
     )..repeat(reverse: true);
     _dotAnim = Tween<double>(begin: 0.3, end: 1.0).animate(_dotController);
 
-    // Listen for transition to lobby state
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _listenForLobby();
+      if (!mounted) return;
+      _provider = context.read<AppProvider>();
+      _provider!.addListener(_onStateChanged);
     });
   }
 
-  void _listenForLobby() {
-    context.read<AppProvider>().addListener(_onStateChanged);
-  }
-
   void _onStateChanged() {
-    final provider = context.read<AppProvider>();
-    if (provider.state == AppState.lobby && mounted) {
-      provider.removeListener(_onStateChanged);
+    if (_provider?.state == AppState.lobby && mounted) {
+      _provider!.removeListener(_onStateChanged);
+      _provider = null;
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
           pageBuilder: (_, anim, __) => const LobbyScreen(),
@@ -56,6 +54,8 @@ class _RadarScreenState extends State<RadarScreen>
 
   @override
   void dispose() {
+    _provider?.removeListener(_onStateChanged); // always clean up
+    _provider = null;
     _dotController.dispose();
     super.dispose();
   }

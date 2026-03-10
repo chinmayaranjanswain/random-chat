@@ -8,31 +8,49 @@ import 'package:random_chat/theme/app_theme.dart';
 import 'package:random_chat/widgets/channel_card.dart';
 import 'package:random_chat/widgets/join_request_card.dart';
 
-class LobbyScreen extends StatelessWidget {
+class LobbyScreen extends StatefulWidget {
   const LobbyScreen({super.key});
+
+  @override
+  State<LobbyScreen> createState() => _LobbyScreenState();
+}
+
+class _LobbyScreenState extends State<LobbyScreen> {
+  bool _navigating = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final provider = context.watch<AppProvider>();
+    if (provider.state == AppState.chat && !_navigating) {
+      _navigating = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Navigator.of(context)
+            .push(
+              PageRouteBuilder(
+                pageBuilder: (_, anim, __) => const ChatScreen(),
+                transitionsBuilder: (_, anim, __, child) => SlideTransition(
+                  position:
+                      Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
+                          .animate(CurvedAnimation(
+                              parent: anim, curve: Curves.easeOutCubic)),
+                  child: child,
+                ),
+                transitionDuration: const Duration(milliseconds: 400),
+              ),
+            )
+            .then((_) {
+          // Reset guard when chat screen is popped so user can join again
+          if (mounted) setState(() => _navigating = false);
+        });
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AppProvider>();
-
-    // Navigate to chat when state changes
-    if (provider.state == AppState.chat) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Navigator.of(context).push(
-          PageRouteBuilder(
-            pageBuilder: (_, anim, __) => const ChatScreen(),
-            transitionsBuilder: (_, anim, __, child) => SlideTransition(
-              position:
-                  Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
-                      .animate(CurvedAnimation(
-                          parent: anim, curve: Curves.easeOutCubic)),
-              child: child,
-            ),
-            transitionDuration: const Duration(milliseconds: 400),
-          ),
-        );
-      });
-    }
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -87,9 +105,9 @@ class LobbyScreen extends StatelessWidget {
                       ),
                     ),
                     const Spacer(),
-                    Text(
+                    const Text(
                       'Lobby',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppTheme.textPrimary,
                         fontSize: 22,
                         fontWeight: FontWeight.w700,

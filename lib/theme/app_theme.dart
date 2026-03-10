@@ -25,15 +25,16 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: background,
-      colorScheme: const ColorScheme.dark(
+      colorScheme: ColorScheme.dark(
         primary: electricBlue,
         secondary: neonPurple,
         surface: surfaceCard,
-        background: background,
         onPrimary: Colors.white,
         onSecondary: Colors.white,
         onSurface: textPrimary,
-        onBackground: textPrimary,
+        // scaffold/canvas background
+        surfaceContainerLowest: background,
+        surfaceContainerHighest: surfaceElevated,
       ),
       textTheme: GoogleFonts.interTextTheme(
         const TextTheme(
@@ -76,7 +77,7 @@ class AppTheme {
         hintStyle: const TextStyle(color: textHint),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: surfaceCard,
         elevation: 0,
         margin: EdgeInsets.zero,

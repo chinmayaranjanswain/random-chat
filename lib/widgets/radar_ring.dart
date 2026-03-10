@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:random_chat/theme/app_theme.dart';
 
 class RadarRing extends StatefulWidget {
   final double size;

@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:random_chat/models/channel_model.dart';
 import 'package:random_chat/models/message_model.dart';
 import 'package:random_chat/models/join_request_model.dart';
-import 'package:random_chat/services/identity_service.dart';
 
 /// Mock BLE service that simulates scanning, join requests, and messaging
 /// for emulator/testing. Swap with a real BleService on physical devices.
@@ -13,7 +12,6 @@ class MockBleService {
   MockBleService._internal();
 
   final _rng = Random();
-  final _identity = IdentityService();
 
   // Stream controllers
   final _channelStreamController = StreamController<List<Channel>>.broadcast();
